@@ -279,15 +279,8 @@ footer{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;f
 @media(max-width:400px){.team{gap:10px}.mem .pic{font-size:30px;gap:8px}.mem .pic .ph{font-size:11px;padding:1px 6px}.mem .who{padding:12px 12px 14px}.mem h3{font-size:16px}}
 .sp{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:start}
 .sp-form{display:flex;flex-direction:column;gap:20px;border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,36px);background:var(--bg)}
-.sp-form fieldset{border:0;margin:0;padding:0}
-.sp-form legend,.fld>span{font-size:14px;font-weight:600;margin-bottom:8px;display:block;color:var(--ink)}
+.fld>span{font-size:14px;font-weight:600;margin-bottom:8px;display:block;color:var(--ink)}
 .fld em{font-style:normal;font-weight:400;color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips label{cursor:pointer}.chips input{position:absolute;opacity:0;width:1px;height:1px}
-.chips span{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;font-size:15px;transition:background .15s,border-color .15s,color .15s}
-.chips label:hover span{border-color:var(--blueInk)}
-.chips input:checked+span{background:var(--terra);border-color:var(--terra);color:#fff}
-.chips input:focus-visible+span{outline:2px solid var(--blueInk);outline-offset:2px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .fld{display:block}
 .fld input,.fld textarea,.fld select{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;transition:border-color .15s}
@@ -297,7 +290,6 @@ footer{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;f
 .fld .bad{border-color:var(--terra)}
 .sp-send{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .sp-send .btn{cursor:pointer;font:inherit;font-weight:500}
-.sp-note{margin:0;font-size:14px;color:var(--muted);flex:1 1 220px}
 .sp-next h2{font-size:clamp(22px,2.4vw,28px);margin:0 0 20px}
 .sp-next ol{list-style:none;margin:0;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:22px}
 .sp-next li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;column-gap:14px}
@@ -326,16 +318,6 @@ footer{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;f
 <section class="band" id="brief">
   <div class="wrap sp">
     <form class="sp-form" id="spForm" novalidate>
-      <fieldset>
-        <legend>What do you need?</legend>
-        <div class="chips">
-          <label><input type="checkbox" name="need" value="Website"><span>Website</span></label>
-          <label><input type="checkbox" name="need" value="Mobile app"><span>Mobile app</span></label>
-          <label><input type="checkbox" name="need" value="Web platform"><span>Web platform</span></label>
-          <label><input type="checkbox" name="need" value="ERP system"><span>ERP system</span></label>
-          <label><input type="checkbox" name="need" value="Not sure yet"><span>Not sure yet</span></label>
-        </div>
-      </fieldset>
       <div class="row2">
         <label class="fld"><span>Name</span><input name="name" autocomplete="name" required></label>
         <label class="fld"><span>Organisation <em>optional</em></span><input name="org" autocomplete="organization"></label>
@@ -346,7 +328,7 @@ footer{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;f
       </div>
       <label class="fld"><span>The idea</span><textarea name="idea" rows="5" placeholder="Who it's for, what it should do, anything you already have." required></textarea></label>
       <label class="fld fld-s"><span>When do you need it?</span><select name="when"><option value="">Choose one</option><option>As soon as possible</option><option>In 1 to 3 months</option><option>In 3 to 6 months</option><option>Just exploring</option></select></label>
-      <div class="sp-send"><button type="submit" class="btn solid">Send brief</button><p class="sp-note" id="spNote">Opens your email app with the brief filled in, addressed to info@charis.co.ug.</p></div>
+      <div class="sp-send"><button type="submit" class="btn solid">Send brief</button></div>
     </form>
     <aside class="sp-next">
       <h2>What happens next</h2>
@@ -378,17 +360,15 @@ footer{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;f
 </section>
 <script>
 {
-  const f=document.getElementById('spForm'),note=document.getElementById('spNote');
+  const f=document.getElementById('spForm');
   f.addEventListener('submit',e=>{
     e.preventDefault();
     const d=new FormData(f),miss=[];
     ['name','email','idea'].forEach(k=>{const el=f.elements[k],v=(d.get(k)||'').trim(),ok=v&&(k!=='email'||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v));el.classList.toggle('bad',!ok);if(!ok)miss.push(el)});
-    if(miss.length){miss[0].focus();note.textContent='Add your name, a valid email and a few lines about the idea.';return}
-    const needs=d.getAll('need').join(', ')||'Not given';
-    const lines=['Name: '+d.get('name').trim(),'Organisation: '+((d.get('org')||'').trim()||'-'),'Email: '+d.get('email').trim(),'Phone or WhatsApp: '+((d.get('phone')||'').trim()||'-'),'Needs: '+needs,'Timing: '+(d.get('when')||'Not given'),'','The idea:',d.get('idea').trim()];
-    const subj='Project brief: '+needs+(d.get('org')?' for '+d.get('org').trim():'');
+    if(miss.length){miss[0].focus();return}
+    const lines=['Name: '+d.get('name').trim(),'Organisation: '+((d.get('org')||'').trim()||'-'),'Email: '+d.get('email').trim(),'Phone or WhatsApp: '+((d.get('phone')||'').trim()||'-'),'Timing: '+(d.get('when')||'Not given'),'','The idea:',d.get('idea').trim()];
+    const subj='Project brief from '+((d.get('org')||'').trim()||d.get('name').trim());
     location.href='mailto:info@charis.co.ug?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(lines.join('\n'));
-    note.textContent='Your email app should open with the brief. Press send there to reach us.';
   });
 }
 </script>
