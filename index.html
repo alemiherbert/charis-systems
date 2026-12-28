@@ -421,7 +421,7 @@ footer{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;f
     C=nodes.map(n=>{const r=n.getBoundingClientRect();return[r.left-b.left+r.width/2,r.top-b.top+r.height/2,r.width/2]});
     const f=mk('filter',{id:'goo',filterUnits:'userSpaceOnUse',x:-60,y:-60,width:b.width+120,height:b.height+120});
     f.append(mk('feGaussianBlur',{in:'SourceGraphic',stdDeviation:5}),mk('feColorMatrix',{values:'1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7'}));
-    syn.append(mk('defs',{})).appendChild(f);
+    syn.appendChild(mk('defs',{})).appendChild(f);
     const g=syn.appendChild(mk('g',{filter:'url(#goo)'}));
     blob={g,body:C.map(()=>g.appendChild(mk('circle',{r:0}))),arms:C.map(()=>Array.from({length:ARMS},()=>Array.from({length:SEG},()=>g.appendChild(mk('circle',{r:0}))))),
       reach:Array.from({length:6},()=>g.appendChild(mk('circle',{r:0}))),spore:g.appendChild(mk('circle',{r:0}))};
@@ -431,7 +431,7 @@ footer{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;f
   function infect(k,on){const n=nodes[k];if(n.classList.contains('inf')===on)return;n.classList.toggle('inf',on);n.parentNode.classList.toggle('inf',on);if(on){n.classList.remove('hit');void n.offsetWidth;n.classList.add('hit')}}
   function frame(now){
     if(!live)return;
-    const T=(now-t0)/1000,gaps=C.length-1,cycle=gaps*D+HOLD,tc=((T%cycle)+cycle)%cycle,cyc=Math.floor(T/cycle);
+    const T=(now-t0)/1000,gaps=C.length-1,cycle=gaps*D+HOLD,tc=((T%cycle)+cycle)%cycle,cyc=Math.floor(Math.max(0,T)/cycle);
     if(cyc!==last){last=cyc;nodes.forEach((n,k)=>infect(k,k===0))}
     const act=Math.min(gaps-1,Math.floor(tc/D)),p=tc<gaps*D?(tc-act*D)/D:1.5;
     C.forEach(([x,y,r],k)=>{
