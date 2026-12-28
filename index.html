@@ -190,12 +190,28 @@ nav .links a:hover{color:var(--blueInk)}
 
 
 /* process */
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;margin-top:40px;counter-reset:s}
-.step{border-top:3px solid var(--line);padding:18px 24px 0 0;position:relative}
-.step:first-child{border-top-color:var(--terra)}
-.step::before{content:"";position:absolute;top:-8px;left:0;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--terra)}
-.step h3{font-size:22px;margin-bottom:8px}
-.step p{color:var(--muted)}
+#process{background:var(--field);color:#fff;--acc:#eb9a7c}
+#process h2{color:#fff}
+.steps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:48px;padding-top:68px}
+.steps::before,.steps::after{content:"";position:absolute;top:23px;left:23px;right:23px;height:2px;background:rgba(255,255,255,.18)}
+.steps::after{background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform 1.4s cubic-bezier(.6,0,.2,1)}
+.steps.in::after{transform:none}
+.step{position:relative;display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:transform .25s,border-color .25s,background .25s}
+.step:hover{transform:translateY(-4px);border-color:var(--acc);background:rgba(255,255,255,.09)}
+.step .n{position:absolute;top:-68px;left:0;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--field);border:2px solid rgba(255,255,255,.3);font:600 19px/1 Spectral,serif;color:#fff;transition:background .4s,border-color .4s;transition-delay:calc(var(--i)*.35s)}
+.steps.in .n{background:var(--acc);border-color:var(--acc)}
+.step h3{font-size:22px;margin:0;color:#fff}
+.step p{margin:0;color:rgba(255,255,255,.78)}
+.step .get{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.14);font-size:15px;color:#fff}
+.step .get small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px;font-weight:600}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr);padding:0 0 0 68px;gap:16px}.steps::before,.steps::after{top:24px;bottom:24px;left:23px;right:auto;width:2px;height:auto}.steps::after{transform:scaleY(0);transform-origin:top}.step .n{top:0;left:-68px}}
+@media(prefers-reduced-motion:reduce){.steps::after,.step,.step .n{transition:none}}
+
+
+
+
+
+
 
 /* about + contact */
 #process{padding-bottom:0}#process>.wrap::after{content:"";display:block;border-top:1px solid var(--line);margin-top:clamp(48px,7vw,96px)}
@@ -385,12 +401,14 @@ footer{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;f
   document.getElementById('svcGrid').innerHTML=svcs.map(s=>'<div class="svc">'+ico(s.i)+'<h3>'+s.t+'</h3><p>'+s.p+'</p><div class="tags">'+s.g.map(x=>'<span>'+x+'</span>').join('')+'</div></div>').join('');
 
   const steps=[
-    ['Understand','Meet the users, map the workflow, agree the first release.'],
-    ['Design','Wireframes, then final screens, reviewed on a real phone.'],
-    ['Build','Weekly builds to try, and tests on anything that counts money.'],
-    ['Launch and support','Store release, hosting and handover, then updates.']
+    ['Understand','Meet the people who will use it, map how the work flows, agree the first release.','A written scope and plan'],
+    ['Design','Wireframes first, then final screens, checked on a real phone.','Screens you can tap through'],
+    ['Build','A fresh build every week, with tests on anything that touches money.','A build to try each week'],
+    ['Launch and support','Store release, hosting and handover, then updates as you grow.','A live product, and a team behind it']
   ];
-  document.getElementById('steps').innerHTML=steps.map(s=>'<div class="step"><h3>'+s[0]+'</h3><p>'+s[1]+'</p></div>').join('');
+  const st=document.getElementById('steps');
+  st.innerHTML=steps.map((s,i)=>'<div class="step" style="--i:'+i+'"><span class="n">'+String(i+1).padStart(2,'0')+'</span><h3>'+s[0]+'</h3><p>'+s[1]+'</p><div class="get"><small>You get</small>'+s[2]+'</div></div>').join('');
+  new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){st.classList.add('in');o.disconnect()}},{threshold:.3}).observe(st);
 
   const ic=(d,c='currentColor',w=14)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
   const sb='<div class="sb"><span>9:41</span><span class="ic">'+
