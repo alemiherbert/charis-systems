@@ -194,21 +194,20 @@ nav .links a:hover{color:var(--blueInk)}
 .steps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:48px;padding-top:68px}
 .step{position:relative;display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:16px;background:var(--bg);border:1px solid var(--line);transition:transform .25s,border-color .6s,background .6s}
 .syn{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
-.syn circle{fill:var(--acc)}
-.syn circle.h{fill:var(--blueInk)}
+
 .step{z-index:1}.step .n{z-index:2}
 .step .n::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--acc);opacity:0;pointer-events:none}
-.step .n.hit::after{animation:fire .9s ease-out}
+.step:nth-child(4) .n{color:#0e2c30}
+.step .n::after{border-color:var(--c,var(--acc))}.step .n.hit::after{animation:fire .9s ease-out}
 @keyframes fire{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.8);opacity:0}}
 .step:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 10px 30px -18px rgba(14,44,48,.35)}
-.step .n{position:absolute;top:-68px;left:0;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line);font:600 19px/1 Spectral,serif;color:var(--ink);transition:background .4s,border-color .4s,color .4s}
-.step.inf{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));background:color-mix(in srgb,var(--acc) 7%,var(--bg))}
-.step.inf h3{color:var(--terra)}
-.step .n.inf{background:var(--acc);border-color:var(--acc);color:#fff}
+.step .n{position:absolute;top:-68px;left:0;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:transparent;border:0;font:600 19px/1 Spectral,serif;color:#fff}
+.step.inf{border-color:color-mix(in srgb,var(--c) 55%,var(--line));background:color-mix(in srgb,var(--c) 7%,var(--bg))}
+
 .step h3{font-size:22px;margin:0}
 .step p{margin:0;color:var(--muted)}
 @media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr);padding:0 0 0 68px;gap:16px}.step .n{top:0;left:-68px}}
-@media(prefers-reduced-motion:reduce){.step,.step .n{transition:none}.syn,.step .n::after{display:none}.steps.in .n{background:var(--acc);border-color:var(--acc);color:#fff}}
+@media(prefers-reduced-motion:reduce){.step,.step .n{transition:none}.syn,.step .n::after{display:none}.step .n{border-radius:50%}.step:nth-child(2) .n,.step:nth-child(5) .n{background:#00858e}.step:nth-child(3) .n{background:#c4603c}.step:nth-child(4) .n{background:#2acbc5}}
 
 
 
@@ -414,56 +413,58 @@ footer{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;f
   const NS='http://www.w3.org/2000/svg',mk=(tag,at)=>{const el=document.createElementNS(NS,tag);for(const k in at)el.setAttribute(k,at[k]);return el};
   const syn=mk('svg',{class:'syn','aria-hidden':'true'});st.prepend(syn);
   const nodes=[...st.querySelectorAll('.n')],D=2.4,HOLD=1.6,ARMS=5,SEG=4;
-  let C=[],live=false,t0=0,last=-1,blob={};
-  const goo=()=>blob.g;
-  function wire(){ // one gooey layer: a swelling body per circle, wriggling arms, and a spore that jumps
+  const OWN=[[0,133,142],[196,96,60],[42,203,197],[0,133,142]]; // the logo's four tiles, in order
+  const rgb=c=>'rgb('+c.map(Math.round).join(',')+')',mix=(a,b,k)=>a.map((v,i)=>v*(1-k)+b[i]*k);
+  let C=[],live=false,t0=0,last=-1,blob={},cur=OWN.map(c=>c.slice());
+  const seed=nodes.map((_,k)=>[k*2.1+.4,k*1.7+1.1,k*.9+2.3].map((s,j)=>({a:s,sp:(.35+((k*3+j)%4)*.12)*(j%2?-1:1),o:5+((k+j)%3)*1.5,r:.5+((k*2+j)%3)*.06})));
+  function wire(){ // one gooey layer: an uneven body per dot, small lobes, and a bridge that carries colour
     syn.textContent='';
     const b=st.getBoundingClientRect();
     C=nodes.map(n=>{const r=n.getBoundingClientRect();return[r.left-b.left+r.width/2,r.top-b.top+r.height/2,r.width/2]});
     const f=mk('filter',{id:'goo',filterUnits:'userSpaceOnUse',x:-60,y:-60,width:b.width+120,height:b.height+120});
-    f.append(mk('feGaussianBlur',{in:'SourceGraphic',stdDeviation:7}),mk('feColorMatrix',{values:'1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8'}));
+    f.append(mk('feGaussianBlur',{in:'SourceGraphic',stdDeviation:6}),mk('feColorMatrix',{values:'1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8'}));
     syn.appendChild(mk('defs',{})).appendChild(f);
-    const g=syn.appendChild(mk('g',{filter:'url(#goo)'}));
-    blob={g,body:C.map(()=>g.appendChild(mk('circle',{r:0}))),arms:C.map(()=>Array.from({length:ARMS},()=>Array.from({length:SEG},()=>g.appendChild(mk('circle',{r:0}))))),
-      reach:Array.from({length:8},()=>g.appendChild(mk('circle',{r:0}))),back:Array.from({length:8},()=>g.appendChild(mk('circle',{r:0}))),flow:Array.from({length:2},()=>g.appendChild(mk('circle',{r:0})))};
+    const g=syn.appendChild(mk('g',{filter:'url(#goo)'})),c=()=>g.appendChild(mk('circle',{r:0}));
+    blob={body:C.map(()=>[c(),c(),c(),c()]),arms:C.map(()=>Array.from({length:ARMS},()=>Array.from({length:SEG},c))),
+      reach:Array.from({length:8},c),back:Array.from({length:8},c),flow:Array.from({length:2},c)};
+    draw(0,-1,0,0);
   }
   const cl=x=>x<0?0:x>1?1:x,eo=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
-  const set=(c,x,y,r)=>{c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',Math.max(0,r))};
-  function infect(k,on){const n=nodes[k];if(n.classList.contains('inf')===on)return;n.classList.toggle('inf',on);n.parentNode.classList.toggle('inf',on);if(on){n.classList.remove('hit');void n.offsetWidth;n.classList.add('hit')}}
+  const set=(el,x,y,r,col)=>{el.setAttribute('cx',x);el.setAttribute('cy',y);el.setAttribute('r',Math.max(0,r));if(col)el.setAttribute('fill',rgb(col))};
+  function tint(k){const s=nodes[k].parentNode;s.style.setProperty('--c',rgb(cur[k]));s.classList.add('inf');nodes[k].classList.remove('hit');void nodes[k].offsetWidth;nodes[k].classList.add('hit')}
+  function draw(T,act,p,done){
+    C.forEach(([x,y,r],k)=>{
+      const grow=k===act&&p<1?eo(p/.3)*(1-eio((p-.7)/.3)):0;
+      const land=k===act+1&&p>=.7&&p<1.3?Math.sin(cl((p-.7)/.5)*Math.PI):0;
+      const col=cur[k],bd=blob.body[k];
+      set(bd[0],x,y,r-5+grow*2+land*2,col);
+      seed[k].forEach((s,j)=>{const an=s.a+T*s.sp,o=s.o+Math.sin(T*1.3+j+k)*1.5+grow*2;set(bd[j+1],x+Math.cos(an)*o,y+Math.sin(an)*o,r*s.r+3,col)});
+      blob.arms[k].forEach((seg,m)=>{
+        const ang=m/ARMS*Math.PI*2+k*1.3+Math.sin(T*.9+m)*.35,len=(4+((m*5+k*3)%4))*(grow+land*.7);
+        seg.forEach((el,s)=>{const q=(s+1)/SEG,w=Math.sin(T*3+m+s)*3*q,ca=Math.cos(ang),sa=Math.sin(ang);
+          set(el,x+ca*(r-4+len*q)-sa*w,y+sa*(r-4+len*q)+ca*w,(7-2*q)*Math.min(1,(grow+land)*3),col)});
+      });
+    });
+    if(act>=0&&p<1){
+      const [x1,y1,r1]=C[act],[x2,y2,r2]=C[act+1],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=-uy,py=ux;
+      const gap=L-r1-r2,ret=eio((p-.72)/.22),extA=eo((p-.08)/.3)*(1-ret),extB=eo((p-.16)/.24)*(1-ret);
+      const lenA=extA*gap*.56,lenB=extB*gap*.52,front=cl((p-.42)/.28),pos=d=>[x1+ux*(r1+d),y1+uy*(r1+d)];
+      const src=cur[act],dst=cur[act+1];
+      blob.reach.forEach((el,s)=>{const q=s/7,d=-4+lenA*q,w=Math.sin(T*4+s)*2.2*Math.sin(q*Math.PI),[x,y]=pos(d);
+        set(el,x+px*w,y+py*w,(10-1.2*Math.sin(q*Math.PI)+(s===7?1:0))*Math.min(1,extA*5),src)});
+      blob.back.forEach((el,s)=>{const q=s/7,d=gap+4-lenB*q,w=Math.sin(T*4+s+2)*2.2*Math.sin(q*Math.PI),[x,y]=pos(d);
+        set(el,x+px*w,y+py*w,(9.5-1.2*Math.sin(q*Math.PI)+(s===7?1:0))*Math.min(1,extB*5),d/gap<front?mix(dst,src,.6):dst)});
+      blob.flow.forEach((el,s)=>{const f=cl((p-.42-s*.07)/.26),on=f>0&&f<1&&ret<.05,[x,y]=pos(-2+f*(gap+4));set(el,x,y,on?11.5-Math.abs(f-.5)*4:0,src)});
+      if(p>=.7&&!done){cur[act+1]=mix(OWN[act+1],src,.1);tint(act+1)} // the receiving dot keeps 90% of its own colour
+    }else{[...blob.reach,...blob.back,...blob.flow].forEach(el=>set(el,0,0,0))}
+  }
   function frame(now){
     if(!live)return;
     const T=(now-t0)/1000,gaps=C.length-1,cycle=gaps*D+HOLD,tc=((T%cycle)+cycle)%cycle,cyc=Math.floor(Math.max(0,T)/cycle);
-    if(cyc!==last){last=cyc;nodes.forEach((n,k)=>infect(k,k===0))}
+    if(cyc!==last){last=cyc;cur=OWN.map(c=>c.slice());nodes.forEach(n=>n.parentNode.classList.remove('inf'));tint(0)}
     const act=Math.min(gaps-1,Math.floor(tc/D)),p=tc<gaps*D?(tc-act*D)/D:1.5;
-    C.forEach(([x,y,r],k)=>{
-      // which circles are infected right now, and how lively each one is
-      const inf=k<=act||(k===act+1&&p>=.7)||tc>=gaps*D;
-      const me=k===act&&p<1?p:(k===act+1&&p>=.6&&p<1?0:-1);
-      const grow=me>=0&&k===act?eo(me/.3)*(1-eio((me-.7)/.3)):0;
-      const land=k===act+1&&p>=.7&&p<1.3?Math.sin(cl((p-.7)/.5)*Math.PI):0;
-      const swell=inf?(r-2)+grow*3+land*3+Math.sin(T*2.2+k)*1.2:0;
-      set(blob.body[k],x,y,swell);
-      blob.arms[k].forEach((seg,m)=>{
-        const ang=m/ARMS*Math.PI*2+k*1.3+Math.sin(T*.9+m)*.35,len=(4+((m*5+k*3)%4))*(grow+land*.7);
-        seg.forEach((c,s)=>{const q=(s+1)/SEG,w=Math.sin(T*3+m+s)*3*q,ca=Math.cos(ang),sa=Math.sin(ang);
-          set(c,x+ca*(r-4+len*q)-sa*w,y+sa*(r-4+len*q)+ca*w,(7-2*q)*Math.min(1,(grow+land)*3))});
-      });
-    });
-    // both circles reach out, touch, and the colour flows across and merges into the next one
-    if(p<1){
-      const [x1,y1,r1]=C[act],[x2,y2,r2]=C[act+1],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=-uy,py=ux;
-      const gap=L-r1-r2,ret=eio((p-.72)/.22);
-      const extA=eo((p-.08)/.3)*(1-ret),extB=eo((p-.16)/.24)*(1-ret);
-      const lenA=extA*gap*.56,lenB=extB*gap*.52,front=cl((p-.42)/.28);
-      const pos=d=>[x1+ux*(r1+d),y1+uy*(r1+d)];
-      blob.reach.forEach((c,s)=>{const q=s/7,d=-4+lenA*q,w=Math.sin(T*4+s)*2.2*Math.sin(q*Math.PI),[x,y]=pos(d);
-        c.removeAttribute('class');set(c,x+px*w,y+py*w,(10-1.2*Math.sin(q*Math.PI)+(s===7?1:0))*Math.min(1,extA*5))});
-      blob.back.forEach((c,s)=>{const q=s/7,d=gap+4-lenB*q,w=Math.sin(T*4+s+2)*2.2*Math.sin(q*Math.PI),[x,y]=pos(d);
-        c.setAttribute('class',d/gap<front?'':'h');set(c,x+px*w,y+py*w,(9.5-1.2*Math.sin(q*Math.PI)+(s===7?1:0))*Math.min(1,extB*5))});
-      blob.flow.forEach((c,s)=>{const f=cl((p-.42-s*.07)/.26),on=f>0&&f<1&&ret<.05,[x,y]=pos(-2+f*(gap+4));
-        set(c,x,y,on?11.5-Math.abs(f-.5)*4:0)});
-      if(p>=.7)infect(act+1,true);
-    }else{[...blob.reach,...blob.back,...blob.flow].forEach(c=>set(c,0,0,0))}
+    const done=act+1<nodes.length&&nodes[act+1].parentNode.classList.contains('inf');
+    draw(T,act,p,done);
     requestAnimationFrame(frame);
   }
   wire();
