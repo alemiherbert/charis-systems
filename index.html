@@ -195,6 +195,7 @@ nav .links a:hover{color:var(--blueInk)}
 .step{position:relative;display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:16px;background:var(--bg);border:1px solid var(--line);transition:transform .25s,border-color .6s,background .6s}
 .syn{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
 .syn circle{fill:var(--acc)}
+.syn circle.h{fill:var(--blueInk)}
 .step{z-index:1}.step .n{z-index:2}
 .step .n::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--acc);opacity:0;pointer-events:none}
 .step .n.hit::after{animation:fire .9s ease-out}
@@ -424,7 +425,7 @@ footer{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;f
     syn.appendChild(mk('defs',{})).appendChild(f);
     const g=syn.appendChild(mk('g',{filter:'url(#goo)'}));
     blob={g,body:C.map(()=>g.appendChild(mk('circle',{r:0}))),arms:C.map(()=>Array.from({length:ARMS},()=>Array.from({length:SEG},()=>g.appendChild(mk('circle',{r:0}))))),
-      reach:Array.from({length:6},()=>g.appendChild(mk('circle',{r:0}))),spore:g.appendChild(mk('circle',{r:0}))};
+      reach:Array.from({length:8},()=>g.appendChild(mk('circle',{r:0}))),back:Array.from({length:8},()=>g.appendChild(mk('circle',{r:0}))),flow:Array.from({length:2},()=>g.appendChild(mk('circle',{r:0})))};
   }
   const cl=x=>x<0?0:x>1?1:x,eo=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
   const set=(c,x,y,r)=>{c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',Math.max(0,r))};
@@ -436,29 +437,33 @@ footer{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;f
     const act=Math.min(gaps-1,Math.floor(tc/D)),p=tc<gaps*D?(tc-act*D)/D:1.5;
     C.forEach(([x,y,r],k)=>{
       // which circles are infected right now, and how lively each one is
-      const inf=k<=act||(k===act+1&&p>=.58)||tc>=gaps*D;
+      const inf=k<=act||(k===act+1&&p>=.7)||tc>=gaps*D;
       const me=k===act&&p<1?p:(k===act+1&&p>=.6&&p<1?0:-1);
-      const grow=me>=0&&k===act?eo(me/.3)*(1-eio((me-.55)/.4)):0;
-      const land=k===act+1&&p>=.58&&p<1.2?Math.sin(cl((p-.58)/.42)*Math.PI):0;
-      const swell=inf?(r-2)+grow*10+land*8+Math.sin(T*2.2+k)*1.2:0;
+      const grow=me>=0&&k===act?eo(me/.3)*(1-eio((me-.7)/.3)):0;
+      const land=k===act+1&&p>=.7&&p<1.3?Math.sin(cl((p-.7)/.5)*Math.PI):0;
+      const swell=inf?(r-2)+grow*3+land*3+Math.sin(T*2.2+k)*1.2:0;
       set(blob.body[k],x,y,swell);
       blob.arms[k].forEach((seg,m)=>{
-        const ang=m/ARMS*Math.PI*2+k*1.3+Math.sin(T*.9+m)*.35,len=(9+((m*5+k*3)%6))*(grow+land*.7);
+        const ang=m/ARMS*Math.PI*2+k*1.3+Math.sin(T*.9+m)*.35,len=(4+((m*5+k*3)%4))*(grow+land*.7);
         seg.forEach((c,s)=>{const q=(s+1)/SEG,w=Math.sin(T*3+m+s)*3*q,ca=Math.cos(ang),sa=Math.sin(ang);
-          set(c,x+ca*(r-4+len*q)-sa*w,y+sa*(r-4+len*q)+ca*w,(14-4*q)*Math.min(1,(grow+land)*3))});
+          set(c,x+ca*(r-4+len*q)-sa*w,y+sa*(r-4+len*q)+ca*w,(7-2*q)*Math.min(1,(grow+land)*3))});
       });
     });
-    // the reaching arm and the jump
+    // both circles reach out, touch, and the colour flows across and merges into the next one
     if(p<1){
       const [x1,y1,r1]=C[act],[x2,y2,r2]=C[act+1],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=-uy,py=ux;
-      const ext=eo((p-.1)/.3)*(1-eio((p-.42)/.15)),reachL=ext*(L*.38);
-      blob.reach.forEach((c,s)=>{const q=(s+1)/6,w=Math.sin(T*4+s)*2.5*q;set(c,x1+ux*(r1-4+reachL*q)+px*w,y1+uy*(r1-4+reachL*q)+py*w,(s===5?15:15-4*q)*Math.min(1,ext*4))});
-      const j=(p-.4)/.2;
-      if(j>0&&j<1){const e=eio(j),sx=x1+ux*(r1+L*.38*.95),sy=y1+uy*(r1+L*.38*.95),ex=x2-ux*(r2-6),ey=y2-uy*(r2-6),arc=-Math.sin(e*Math.PI)*(L*.12);
-        set(blob.spore,sx+(ex-sx)*e+px*arc,sy+(ey-sy)*e+py*arc,14+Math.sin(e*Math.PI)*3)}
-      else set(blob.spore,0,0,0);
-      if(p>=.6)infect(act+1,true);
-    }else{blob.reach.forEach(c=>set(c,0,0,0));set(blob.spore,0,0,0)}
+      const gap=L-r1-r2,ret=eio((p-.72)/.22);
+      const extA=eo((p-.08)/.3)*(1-ret),extB=eo((p-.16)/.24)*(1-ret);
+      const lenA=extA*gap*.56,lenB=extB*gap*.52,front=cl((p-.42)/.28);
+      const pos=d=>[x1+ux*(r1+d),y1+uy*(r1+d)];
+      blob.reach.forEach((c,s)=>{const q=s/7,d=-4+lenA*q,w=Math.sin(T*4+s)*2.2*Math.sin(q*Math.PI),[x,y]=pos(d);
+        c.removeAttribute('class');set(c,x+px*w,y+py*w,(10-1.2*Math.sin(q*Math.PI)+(s===7?1:0))*Math.min(1,extA*5))});
+      blob.back.forEach((c,s)=>{const q=s/7,d=gap+4-lenB*q,w=Math.sin(T*4+s+2)*2.2*Math.sin(q*Math.PI),[x,y]=pos(d);
+        c.setAttribute('class',d/gap<front?'':'h');set(c,x+px*w,y+py*w,(9.5-1.2*Math.sin(q*Math.PI)+(s===7?1:0))*Math.min(1,extB*5))});
+      blob.flow.forEach((c,s)=>{const f=cl((p-.42-s*.07)/.26),on=f>0&&f<1&&ret<.05,[x,y]=pos(-2+f*(gap+4));
+        set(c,x,y,on?11.5-Math.abs(f-.5)*4:0)});
+      if(p>=.7)infect(act+1,true);
+    }else{[...blob.reach,...blob.back,...blob.flow].forEach(c=>set(c,0,0,0))}
     requestAnimationFrame(frame);
   }
   wire();
