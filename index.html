@@ -448,14 +448,14 @@ footer{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;f
     if(act>=0&&p<1){
       const [x1,y1,r1]=C[act],[x2,y2,r2]=C[act+1],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=-uy,py=ux;
       const gap=L-r1-r2,ret=eio((p-.72)/.22),extA=eo((p-.08)/.3)*(1-ret),extB=eo((p-.16)/.24)*(1-ret);
-      const lenA=extA*gap*.56,lenB=extB*gap*.52,front=cl((p-.42)/.28),pos=d=>[x1+ux*(r1+d),y1+uy*(r1+d)];
+      const lenA=extA*gap*.92,lenB=extB*gap*.12,front=cl((p-.42)/.28),pos=d=>[x1+ux*(r1+d),y1+uy*(r1+d)];
       const src=cur[act],dst=cur[act+1];
       blob.reach.forEach((el,s)=>{const q=s/7,d=-4+lenA*q,w=Math.sin(T*4+s)*2.2*Math.sin(q*Math.PI),[x,y]=pos(d);
         set(el,x+px*w,y+py*w,(10-1.2*Math.sin(q*Math.PI)+(s===7?1:0))*Math.min(1,extA*5),src)});
       blob.back.forEach((el,s)=>{const q=s/7,d=gap+4-lenB*q,w=Math.sin(T*4+s+2)*2.2*Math.sin(q*Math.PI),[x,y]=pos(d);
         set(el,x+px*w,y+py*w,(9.5-1.2*Math.sin(q*Math.PI)+(s===7?1:0))*Math.min(1,extB*5),d/gap<front?mix(dst,src,.6):dst)});
       blob.flow.forEach((el,s)=>{const f=cl((p-.42-s*.07)/.26),on=f>0&&f<1&&ret<.05,[x,y]=pos(-2+f*(gap+4));set(el,x,y,on?11.5-Math.abs(f-.5)*4:0,src)});
-      if(p>=.7&&!done){cur[act+1]=mix(OWN[act+1],src,.1);tint(act+1)} // the receiving dot keeps 90% of its own colour
+      if(p>=.7&&!done)tint(act+1)
     }else{[...blob.reach,...blob.back,...blob.flow].forEach(el=>set(el,0,0,0))}
   }
   function frame(now){
