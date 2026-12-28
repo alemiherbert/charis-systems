@@ -412,7 +412,7 @@ footer{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;f
   st.innerHTML=steps.map((s,i)=>'<div class="step" style="--i:'+i+'"><span class="n">'+String(i+1).padStart(2,'0')+'</span><h3>'+s[0]+'</h3><p>'+s[1]+'</p></div>').join('');
   const NS='http://www.w3.org/2000/svg',mk=(tag,at)=>{const el=document.createElementNS(NS,tag);for(const k in at)el.setAttribute(k,at[k]);return el};
   const syn=mk('svg',{class:'syn','aria-hidden':'true'});st.prepend(syn);
-  const nodes=[...st.querySelectorAll('.n')],D=2.4,HOLD=1.6,ARMS=5,SEG=4;
+  const nodes=[...st.querySelectorAll('.n')],D=2.4,HOLD=1.6;
   const OWN=[[0,133,142],[196,96,60],[42,203,197],[0,133,142]]; // the logo's four tiles, in order
   const rgb=c=>'rgb('+c.map(Math.round).join(',')+')',mix=(a,b,k)=>a.map((v,i)=>v*(1-k)+b[i]*k);
   let C=[],live=false,t0=0,last=-1,blob={},cur=OWN.map(c=>c.slice());
@@ -425,7 +425,7 @@ footer{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;f
     f.append(mk('feGaussianBlur',{in:'SourceGraphic',stdDeviation:6}),mk('feColorMatrix',{values:'1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8'}));
     syn.appendChild(mk('defs',{})).appendChild(f);
     const g=syn.appendChild(mk('g',{filter:'url(#goo)'})),c=()=>g.appendChild(mk('circle',{r:0}));
-    blob={body:C.map(()=>[c(),c(),c(),c()]),arms:C.map(()=>Array.from({length:ARMS},()=>Array.from({length:SEG},c))),
+    blob={body:C.map(()=>[c(),c(),c(),c()]),
       reach:Array.from({length:8},c),back:Array.from({length:8},c),flow:Array.from({length:2},c)};
     draw(0,-1,0,0);
   }
@@ -434,16 +434,9 @@ footer{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;f
   function tint(k){const s=nodes[k].parentNode;s.style.setProperty('--c',rgb(cur[k]));s.classList.add('inf');nodes[k].classList.remove('hit');void nodes[k].offsetWidth;nodes[k].classList.add('hit')}
   function draw(T,act,p,done){
     C.forEach(([x,y,r],k)=>{
-      const grow=k===act&&p<1?eo(p/.3)*(1-eio((p-.7)/.3)):0;
-      const land=k===act+1&&p>=.7&&p<1.3?Math.sin(cl((p-.7)/.5)*Math.PI):0;
       const col=cur[k],bd=blob.body[k];
-      set(bd[0],x,y,r-5+grow*2+land*2,col);
-      seed[k].forEach((s,j)=>{const an=s.a+T*s.sp,o=s.o+Math.sin(T*1.3+j+k)*1.5+grow*2;set(bd[j+1],x+Math.cos(an)*o,y+Math.sin(an)*o,r*s.r+3,col)});
-      blob.arms[k].forEach((seg,m)=>{
-        const ang=m/ARMS*Math.PI*2+k*1.3+Math.sin(T*.9+m)*.35,len=(4+((m*5+k*3)%4))*(grow+land*.7);
-        seg.forEach((el,s)=>{const q=(s+1)/SEG,w=Math.sin(T*3+m+s)*3*q,ca=Math.cos(ang),sa=Math.sin(ang);
-          set(el,x+ca*(r-4+len*q)-sa*w,y+sa*(r-4+len*q)+ca*w,(7-2*q)*Math.min(1,(grow+land)*3),col)});
-      });
+      set(bd[0],x,y,r-5,col);
+      seed[k].forEach((s,j)=>{const an=s.a+T*s.sp,o=s.o+Math.sin(T*1.3+j+k)*1.5;set(bd[j+1],x+Math.cos(an)*o,y+Math.sin(an)*o,r*s.r+3,col)});
     });
     if(act>=0&&p<1){
       const [x1,y1,r1]=C[act],[x2,y2,r2]=C[act+1],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=-uy,py=ux;
