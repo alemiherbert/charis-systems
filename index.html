@@ -209,8 +209,6 @@ nav .links a:hover{color:var(--blueInk)}
 .steps.in .n{background:var(--acc);border-color:var(--acc);color:#fff}
 .step h3{font-size:22px;margin:0}
 .step p{margin:0;color:var(--muted)}
-.step .get{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:15px;color:var(--ink)}
-.step .get small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--blueInk);margin-bottom:4px;font-weight:600}
 @media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr);padding:0 0 0 68px;gap:16px}.step .n{top:0;left:-68px}}
 @media(prefers-reduced-motion:reduce){.step,.step .n,.syn path{transition:none}.syn .pulse,.step .n::after{display:none}}
 
@@ -408,13 +406,13 @@ footer{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;f
   document.getElementById('svcGrid').innerHTML=svcs.map(s=>'<div class="svc">'+ico(s.i)+'<h3>'+s.t+'</h3><p>'+s.p+'</p><div class="tags">'+s.g.map(x=>'<span>'+x+'</span>').join('')+'</div></div>').join('');
 
   const steps=[
-    ['Understand','Meet the people who will use it, map how the work flows, agree the first release.','A written scope and plan'],
-    ['Design','Wireframes first, then final screens, checked on a real phone.','Screens you can tap through'],
-    ['Build','A fresh build every week, with tests on anything that touches money.','A build to try each week'],
-    ['Launch and support','Store release, hosting and handover, then updates as you grow.','A live product, and a team behind it']
+    ['Understand','Meet the people who will use it, map how the work flows, agree the first release.'],
+    ['Design','Wireframes first, then final screens, checked on a real phone.'],
+    ['Build','A fresh build every week, with tests on anything that touches money.'],
+    ['Launch and support','Store release, hosting and handover, then updates as you grow.']
   ];
   const st=document.getElementById('steps');
-  st.innerHTML=steps.map((s,i)=>'<div class="step" style="--i:'+i+'"><span class="n">'+String(i+1).padStart(2,'0')+'</span><h3>'+s[0]+'</h3><p>'+s[1]+'</p><div class="get"><small>You get</small>'+s[2]+'</div></div>').join('');
+  st.innerHTML=steps.map((s,i)=>'<div class="step" style="--i:'+i+'"><span class="n">'+String(i+1).padStart(2,'0')+'</span><h3>'+s[0]+'</h3><p>'+s[1]+'</p></div>').join('');
   const NS='http://www.w3.org/2000/svg',T=4;
   const syn=document.createElementNS(NS,'svg');syn.setAttribute('class','syn');syn.setAttribute('aria-hidden','true');st.prepend(syn);
   const mk=(tag,at)=>{const el=document.createElementNS(NS,tag);for(const k in at)el.setAttribute(k,at[k]);return el};
